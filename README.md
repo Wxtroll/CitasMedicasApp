@@ -119,8 +119,6 @@ Views/        vistas Razor
 
 ## Capturas
 
-<!-- PENDIENTE: agregar las capturas en docs/capturas/ -->
-
 | Inicio | Citas |
 |---|---|
 | ![Inicio](docs/capturas/inicio.png) | ![Citas](docs/capturas/citas.png) |
