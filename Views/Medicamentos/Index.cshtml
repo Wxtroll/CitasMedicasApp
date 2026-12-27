@@ -7,9 +7,9 @@
 <h1>Medicamentos</h1>
 
 <p>
-    <a asp-action="Create">Agregar</a>
+    <a asp-action="Create" class="btn btn-primary">Agregar</a>
 </p>
-<table class="table">
+<table class="table table-striped table-hover align-middle">
     <thead>
         <tr>
             <th>
@@ -31,9 +31,9 @@
                 @Html.DisplayFor(modelItem => item.Presentacion)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.MedicamentoId">Editar</a> |
-                <a asp-action="Details" asp-route-id="@item.MedicamentoId">Ver</a> |
-                <a asp-action="Delete" asp-route-id="@item.MedicamentoId">Eliminar</a>
+                <a asp-action="Edit" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Details" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-secondary">Ver</a>
+                <a asp-action="Delete" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
 }
