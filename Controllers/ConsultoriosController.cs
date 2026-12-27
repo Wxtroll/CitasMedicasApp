@@ -50,17 +50,17 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Consultorios/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ConsultorioId,Numero,Piso,Activo")] Consultorio consultorio)
+        public async Task<IActionResult> Create([Bind("Numero,Piso")] Consultorio consultorio)
         {
             if (ModelState.IsValid)
             {
+                consultorio.Activo = true;
                 _context.Add(consultorio);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await _context.GuardarCatalogoAsync(ModelState, nameof(consultorio.Numero),
+                    "Ya existe un consultorio con ese número."))
+                    return RedirectToAction(nameof(Index));
             }
             return View(consultorio);
         }
@@ -82,8 +82,6 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Consultorios/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("ConsultorioId,Numero,Piso,Activo")] Consultorio consultorio)
@@ -98,7 +96,9 @@ namespace CitasMedicasApp.Controllers
                 try
                 {
                     _context.Update(consultorio);
-                    await _context.SaveChangesAsync();
+                    if (await _context.GuardarCatalogoAsync(ModelState, nameof(consultorio.Numero),
+                        "Ya existe un consultorio con ese número."))
+                        return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,7 +111,6 @@ namespace CitasMedicasApp.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
             return View(consultorio);
         }
@@ -140,12 +139,8 @@ namespace CitasMedicasApp.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var consultorio = await _context.Consultorios.FindAsync(id);
-            if (consultorio != null)
-            {
-                _context.Consultorios.Remove(consultorio);
-            }
-
-            await _context.SaveChangesAsync();
+            if (consultorio != null && !await _context.EliminarDelCatalogoAsync(consultorio))
+                TempData["Error"] = "No se puede eliminar el registro porque tiene citas asociadas.";
             return RedirectToAction(nameof(Index));
         }
 

@@ -53,18 +53,18 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Medicos/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("MedicoId,EspecialidadId,Nombres,Apellidos,NumeroJvpm,Telefono,Correo,Activo")] Medico medico)
+        public async Task<IActionResult> Create([Bind("EspecialidadId,Nombres,Apellidos,NumeroJvpm,Telefono,Correo")] Medico medico)
         {
             ModelState.Remove("Especialidad");
             if (ModelState.IsValid)
             {
+                medico.Activo = true;
                 _context.Add(medico);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await _context.GuardarCatalogoAsync(ModelState, nameof(medico.NumeroJvpm),
+                    "Ya hay un médico con ese número de JVPM."))
+                    return RedirectToAction(nameof(Index));
             }
             ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre", medico.EspecialidadId);
             return View(medico);
@@ -88,8 +88,6 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Medicos/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("MedicoId,EspecialidadId,Nombres,Apellidos,NumeroJvpm,Telefono,Correo,Activo")] Medico medico)
@@ -105,7 +103,9 @@ namespace CitasMedicasApp.Controllers
                 try
                 {
                     _context.Update(medico);
-                    await _context.SaveChangesAsync();
+                    if (await _context.GuardarCatalogoAsync(ModelState, nameof(medico.NumeroJvpm),
+                        "Ya hay un médico con ese número de JVPM."))
+                        return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -118,7 +118,6 @@ namespace CitasMedicasApp.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
             ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre", medico.EspecialidadId);
             return View(medico);
@@ -149,12 +148,8 @@ namespace CitasMedicasApp.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var medico = await _context.Medicos.FindAsync(id);
-            if (medico != null)
-            {
-                _context.Medicos.Remove(medico);
-            }
-
-            await _context.SaveChangesAsync();
+            if (medico != null && !await _context.EliminarDelCatalogoAsync(medico))
+                TempData["Error"] = "No se puede eliminar el registro porque tiene citas asociadas.";
             return RedirectToAction(nameof(Index));
         }
 

@@ -24,9 +24,16 @@
     const dia = document.getElementById('fnDia'), mes = document.getElementById('fnMes'),
           anio = document.getElementById('fnAnio'), valor = document.getElementById('FechaNacimiento');
     function actualizar() {
+        dia.setCustomValidity('');
         if (dia.value && mes.value && anio.value) {
             const max = new Date(anio.value, mes.value, 0).getDate();
-            if (+dia.value > max) dia.value = max;
+            if (+dia.value > max) {
+                dia.value = '';
+                valor.value = '';
+                dia.setCustomValidity('Ese día no existe en el mes elegido. Selecciona otro día.');
+                dia.reportValidity();
+                return;
+            }
             valor.value = anio.value + '-' + mes.value.padStart(2, '0') + '-' + dia.value.padStart(2, '0');
         } else { valor.value = ''; }
     }

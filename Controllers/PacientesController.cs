@@ -50,17 +50,17 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Pacientes/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PacienteId,Dui,Nombres,Apellidos,FechaNacimiento,Sexo,Telefono,Correo,Direccion,FechaRegistro")] Paciente paciente)
+        public async Task<IActionResult> Create([Bind("Dui,Nombres,Apellidos,FechaNacimiento,Sexo,Telefono,Correo,Direccion")] Paciente paciente)
         {
+            ValidarNacimiento(paciente);
             if (ModelState.IsValid)
             {
                 _context.Add(paciente);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await _context.GuardarCatalogoAsync(ModelState, nameof(paciente.Dui),
+                    "Ya hay un paciente con ese DUI."))
+                    return RedirectToAction(nameof(Index));
             }
             return View(paciente);
         }
@@ -82,23 +82,25 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Pacientes/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("PacienteId,Dui,Nombres,Apellidos,FechaNacimiento,Sexo,Telefono,Correo,Direccion,FechaRegistro")] Paciente paciente)
+        public async Task<IActionResult> Edit(int id, [Bind("PacienteId,Dui,Nombres,Apellidos,FechaNacimiento,Sexo,Telefono,Correo,Direccion")] Paciente paciente)
         {
             if (id != paciente.PacienteId)
             {
                 return NotFound();
             }
 
+            ValidarNacimiento(paciente);
             if (ModelState.IsValid)
             {
                 try
                 {
                     _context.Update(paciente);
-                    await _context.SaveChangesAsync();
+                    _context.Entry(paciente).Property(p => p.FechaRegistro).IsModified = false;
+                    if (await _context.GuardarCatalogoAsync(ModelState, nameof(paciente.Dui),
+                        "Ya hay un paciente con ese DUI."))
+                        return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,7 +113,6 @@ namespace CitasMedicasApp.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
             return View(paciente);
         }
@@ -140,13 +141,15 @@ namespace CitasMedicasApp.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var paciente = await _context.Pacientes.FindAsync(id);
-            if (paciente != null)
-            {
-                _context.Pacientes.Remove(paciente);
-            }
-
-            await _context.SaveChangesAsync();
+            if (paciente != null && !await _context.EliminarDelCatalogoAsync(paciente))
+                TempData["Error"] = "No se puede eliminar el registro porque tiene citas asociadas.";
             return RedirectToAction(nameof(Index));
+        }
+
+        private void ValidarNacimiento(Paciente paciente)
+        {
+            if (paciente.FechaNacimiento == default || paciente.FechaNacimiento > DateOnly.FromDateTime(DateTime.Today))
+                ModelState.AddModelError(nameof(paciente.FechaNacimiento), "Indica una fecha de nacimiento válida, hasta hoy.");
         }
 
         private bool PacienteExists(int id)

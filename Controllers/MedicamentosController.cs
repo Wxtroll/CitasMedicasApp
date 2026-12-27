@@ -50,17 +50,16 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Medicamentos/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("MedicamentoId,Nombre,Presentacion")] Medicamento medicamento)
+        public async Task<IActionResult> Create([Bind("Nombre,Presentacion")] Medicamento medicamento)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(medicamento);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await _context.GuardarCatalogoAsync(ModelState, nameof(medicamento.Nombre),
+                    "Ya existe un medicamento con ese nombre."))
+                    return RedirectToAction(nameof(Index));
             }
             return View(medicamento);
         }
@@ -82,8 +81,6 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Medicamentos/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("MedicamentoId,Nombre,Presentacion")] Medicamento medicamento)
@@ -98,7 +95,9 @@ namespace CitasMedicasApp.Controllers
                 try
                 {
                     _context.Update(medicamento);
-                    await _context.SaveChangesAsync();
+                    if (await _context.GuardarCatalogoAsync(ModelState, nameof(medicamento.Nombre),
+                        "Ya existe un medicamento con ese nombre."))
+                        return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,7 +110,6 @@ namespace CitasMedicasApp.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
             return View(medicamento);
         }
@@ -140,12 +138,8 @@ namespace CitasMedicasApp.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var medicamento = await _context.Medicamentos.FindAsync(id);
-            if (medicamento != null)
-            {
-                _context.Medicamentos.Remove(medicamento);
-            }
-
-            await _context.SaveChangesAsync();
+            if (medicamento != null && !await _context.EliminarDelCatalogoAsync(medicamento))
+                TempData["Error"] = "No se puede eliminar el registro porque forma parte de una receta.";
             return RedirectToAction(nameof(Index));
         }
 

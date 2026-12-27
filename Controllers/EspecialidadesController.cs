@@ -50,17 +50,16 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Especialidades/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("EspecialidadId,Nombre,Descripcion")] Especialidade especialidade)
+        public async Task<IActionResult> Create([Bind("Nombre,Descripcion")] Especialidade especialidade)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(especialidade);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                if (await _context.GuardarCatalogoAsync(ModelState, nameof(especialidade.Nombre),
+                    "Ya existe una especialidad con ese nombre."))
+                    return RedirectToAction(nameof(Index));
             }
             return View(especialidade);
         }
@@ -82,8 +81,6 @@ namespace CitasMedicasApp.Controllers
         }
 
         // POST: Especialidades/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("EspecialidadId,Nombre,Descripcion")] Especialidade especialidade)
@@ -98,7 +95,9 @@ namespace CitasMedicasApp.Controllers
                 try
                 {
                     _context.Update(especialidade);
-                    await _context.SaveChangesAsync();
+                    if (await _context.GuardarCatalogoAsync(ModelState, nameof(especialidade.Nombre),
+                        "Ya existe una especialidad con ese nombre."))
+                        return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,7 +110,6 @@ namespace CitasMedicasApp.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
             }
             return View(especialidade);
         }
@@ -140,12 +138,8 @@ namespace CitasMedicasApp.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var especialidade = await _context.Especialidades.FindAsync(id);
-            if (especialidade != null)
-            {
-                _context.Especialidades.Remove(especialidade);
-            }
-
-            await _context.SaveChangesAsync();
+            if (especialidade != null && !await _context.EliminarDelCatalogoAsync(especialidade))
+                TempData["Error"] = "No se puede eliminar el registro porque tiene médicos asociados.";
             return RedirectToAction(nameof(Index));
         }
 
