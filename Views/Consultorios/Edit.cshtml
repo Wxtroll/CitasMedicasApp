@@ -1,12 +1,11 @@
 @model CitasMedicasApp.Models.Consultorio
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar consultorio";
 }
 
-<h1>Edit</h1>
+<h1>Editar consultorio</h1>
 
-<h4>Consultorio</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -14,7 +13,7 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="ConsultorioId" />
             <div class="form-group">
-                <label asp-for="Numero" class="control-label"></label>
+                <label asp-for="Numero" class="control-label">Número</label>
                 <input asp-for="Numero" class="form-control" />
                 <span asp-validation-for="Numero" class="text-danger"></span>
             </div>
@@ -29,14 +28,14 @@
                 </label>
             </div>
             <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+                <input type="submit" value="Guardar" class="btn btn-primary" />
             </div>
         </form>
     </div>
 </div>
 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index">Volver a la lista</a>
 </div>
 
 @section Scripts {

@@ -1,19 +1,19 @@
 @model IEnumerable<CitasMedicasApp.Models.Consultorio>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Consultorios";
 }
 
-<h1>Index</h1>
+<h1>Consultorios</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Agregar</a>
 </p>
 <table class="table">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Numero)
+                Número
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Piso)
@@ -37,9 +37,9 @@
                 @Html.DisplayFor(modelItem => item.Activo)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.ConsultorioId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.ConsultorioId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.ConsultorioId">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.ConsultorioId">Editar</a> |
+                <a asp-action="Details" asp-route-id="@item.ConsultorioId">Ver</a> |
+                <a asp-action="Delete" asp-route-id="@item.ConsultorioId">Eliminar</a>
             </td>
         </tr>
 }

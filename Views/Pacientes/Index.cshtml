@@ -1,19 +1,19 @@
 @model IEnumerable<CitasMedicasApp.Models.Paciente>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Pacientes";
 }
 
-<h1>Index</h1>
+<h1>Pacientes</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Agregar</a>
 </p>
 <table class="table">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Dui)
+                DUI
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Nombres)
@@ -22,22 +22,22 @@
                 @Html.DisplayNameFor(model => model.Apellidos)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.FechaNacimiento)
+                Fecha de nacimiento
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Sexo)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Telefono)
+                Teléfono
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Correo)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Direccion)
+                Dirección
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.FechaRegistro)
+                Fecha de registro
             </th>
             <th></th>
         </tr>
@@ -73,9 +73,9 @@
                 @Html.DisplayFor(modelItem => item.FechaRegistro)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.PacienteId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.PacienteId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.PacienteId">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.PacienteId">Editar</a> |
+                <a asp-action="Details" asp-route-id="@item.PacienteId">Ver</a> |
+                <a asp-action="Delete" asp-route-id="@item.PacienteId">Eliminar</a>
             </td>
         </tr>
 }
