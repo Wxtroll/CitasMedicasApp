@@ -4,125 +4,106 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-namespace CitasMedicasApp.Controllers
+namespace CitasMedicasApp.Controllers;
+
+public class CitasController(CitasMedicasContext context) : Controller
 {
-    public class CitasController : Controller
+    private IQueryable<Cita> ConDetalles() => context.Citas.AsNoTracking()
+        .Include(c => c.Consultorio).Include(c => c.Medico).Include(c => c.Paciente)
+        .Include(c => c.Consulta);
+
+    public async Task<IActionResult> Index() =>
+        View(await ConDetalles().OrderBy(c => c.FechaHora).ToListAsync());
+
+    public async Task<IActionResult> Details(int id)
     {
-        private readonly CitasMedicasContext _context;
-        public CitasController(CitasMedicasContext context) { _context = context; }
+        var cita = await ConDetalles().SingleOrDefaultAsync(c => c.CitaId == id);
+        return cita == null ? NotFound() : View(cita);
+    }
 
-        public async Task<IActionResult> Index()
+    public Task<IActionResult> Create() => Formulario(new CitaForm());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> Create(CitaForm datos)
+    {
+        datos.CitaId = 0;
+        return Guardar(datos);
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var cita = await context.Citas.Include(c => c.Consulta).SingleOrDefaultAsync(c => c.CitaId == id);
+        if (cita == null) return NotFound();
+        if (!cita.Editable()) return Avisar();
+        return await Formulario(CitaForm.Desde(cita));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, CitaForm datos)
+    {
+        if (id <= 0 || id != datos.CitaId) return NotFound();
+        return await Guardar(datos);
+    }
+
+    private async Task<IActionResult> Guardar(CitaForm datos)
+    {
+        if (ModelState.IsValid)
         {
-            var citas = _context.Citas.Include(c => c.Consultorio).Include(c => c.Medico)
-                .Include(c => c.Paciente).OrderBy(c => c.FechaHora);
-            return View(await citas.ToListAsync());
+            var error = await context.GuardarTurnoAsync(datos);
+            if (error == null) return RedirectToAction(nameof(Index));
+            if (error == Agenda.Cambio) return Avisar();
+            ModelState.AddModelError("", error);
         }
+        return await Formulario(datos);
+    }
 
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null) return NotFound();
-            var cita = await _context.Citas.Include(c => c.Consultorio).Include(c => c.Medico)
-                .Include(c => c.Paciente).FirstOrDefaultAsync(m => m.CitaId == id);
-            return cita == null ? NotFound() : View(cita);
-        }
+    public async Task<IActionResult> Delete(int id)
+    {
+        var cita = await ConDetalles().SingleOrDefaultAsync(c => c.CitaId == id);
+        if (cita == null) return NotFound();
+        return cita.Editable() ? View(cita) : Avisar();
+    }
 
-        public IActionResult Create()
-        {
-            var cita = new Cita { Estado = "Programada", DuracionMin = 30 };
-            CargarListas(cita);
-            return View(cita);
-        }
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> Cancelar(int id, byte[]? version) => Finalizar(id, version, eliminar: false);
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PacienteId,MedicoId,ConsultorioId,FechaHora,DuracionMin,Estado,Motivo")] Cita cita)
-        {
-            QuitarNavegacion();
-            if (cita.FechaHora != default && cita.FechaHora < DateTime.Now)
-                ModelState.AddModelError("FechaHora", "No se puede agendar una cita en el pasado.");
-            await ValidarChoque(cita);
-            if (ModelState.IsValid)
-            {
-                _context.Add(cita);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            CargarListas(cita);
-            return View(cita);
-        }
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public Task<IActionResult> DeleteConfirmed(int id, byte[]? version) => Finalizar(id, version, eliminar: true);
 
-        public async Task<IActionResult> Edit(int? id)
+    private async Task<IActionResult> Finalizar(int id, byte[]? version, bool eliminar)
+    {
+        var cita = await context.Citas.Include(c => c.Consulta).SingleOrDefaultAsync(c => c.CitaId == id);
+        if (cita == null || !cita.Editable() || !cita.MismaVersion(version)) return Avisar();
+        if (eliminar) context.Citas.Remove(cita);
+        else cita.Estado = "Cancelada";
+        try
         {
-            if (id == null) return NotFound();
-            var cita = await _context.Citas.FindAsync(id);
-            if (cita == null) return NotFound();
-            CargarListas(cita);
-            return View(cita);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("CitaId,PacienteId,MedicoId,ConsultorioId,FechaHora,DuracionMin,Estado,Motivo")] Cita cita)
-        {
-            if (id != cita.CitaId) return NotFound();
-            QuitarNavegacion();
-            await ValidarChoque(cita);
-            if (ModelState.IsValid)
-            {
-                _context.Update(cita);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            CargarListas(cita);
-            return View(cita);
-        }
-
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-            var cita = await _context.Citas.Include(c => c.Consultorio).Include(c => c.Medico)
-                .Include(c => c.Paciente).FirstOrDefaultAsync(m => m.CitaId == id);
-            return cita == null ? NotFound() : View(cita);
-        }
-
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var cita = await _context.Citas.FindAsync(id);
-            if (cita != null) _context.Citas.Remove(cita);
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-
-        private void QuitarNavegacion()
+        catch (DbUpdateConcurrencyException) { return Avisar(); }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 547 })
         {
-            ModelState.Remove("Paciente");
-            ModelState.Remove("Medico");
-            ModelState.Remove("Consultorio");
-            ModelState.Remove("Consulta");
+            return Avisar();
         }
+    }
 
-        private async Task ValidarChoque(Cita cita)
-        {
-            bool existe = await _context.Citas.AnyAsync(c => c.MedicoId == cita.MedicoId
-                && c.FechaHora == cita.FechaHora && c.CitaId != cita.CitaId);
-            if (existe) ModelState.AddModelError("FechaHora", "Ese médico ya tiene una cita a esa hora.");
-        }
+    private IActionResult Avisar()
+    {
+        TempData["Error"] = Agenda.Cambio;
+        return RedirectToAction(nameof(Index));
+    }
 
-        private void CargarListas(Cita cita)
-        {
-            ViewBag.Pacientes = new SelectList(
-                _context.Pacientes.OrderBy(p => p.Apellidos)
-                    .Select(p => new { p.PacienteId, Nombre = p.Nombres + " " + p.Apellidos }).ToList(),
-                "PacienteId", "Nombre", cita.PacienteId);
-            ViewBag.Medicos = new SelectList(
-                _context.Medicos.OrderBy(m => m.Apellidos)
-                    .Select(m => new { m.MedicoId, Nombre = m.Nombres + " " + m.Apellidos }).ToList(),
-                "MedicoId", "Nombre", cita.MedicoId);
-            ViewBag.Consultorios = new SelectList(
-                _context.Consultorios.OrderBy(c => c.Numero).ToList(),
-                "ConsultorioId", "Numero", cita.ConsultorioId);
-        }
+    private async Task<IActionResult> Formulario(CitaForm datos)
+    {
+        ViewBag.Pacientes = new SelectList(await context.Pacientes.OrderBy(p => p.Apellidos)
+            .Select(p => new { p.PacienteId, Nombre = p.Nombres + " " + p.Apellidos }).ToListAsync(),
+            "PacienteId", "Nombre", datos.PacienteId);
+        ViewBag.Medicos = new SelectList(await context.Medicos.Where(m => m.Activo).OrderBy(m => m.Apellidos)
+            .Select(m => new { m.MedicoId, Nombre = m.Nombres + " " + m.Apellidos }).ToListAsync(),
+            "MedicoId", "Nombre", datos.MedicoId);
+        ViewBag.Consultorios = new SelectList(await context.Consultorios.Where(c => c.Activo).OrderBy(c => c.Numero)
+            .ToListAsync(), "ConsultorioId", "Numero", datos.ConsultorioId);
+        return View(datos);
     }
 }

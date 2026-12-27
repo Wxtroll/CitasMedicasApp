@@ -1,4 +1,4 @@
-@model CitasMedicasApp.Models.Cita
+@model CitasMedicasApp.Models.CitaForm
 @{
     var f = Model?.FechaHora;
     int? d = null, m = null, a = null, h = null, mi = null;
@@ -39,9 +39,16 @@
         min = document.getElementById('cMin'), valor = document.getElementById('FechaHora');
     function dos(x) { return String(x).padStart(2, '0'); }
     function actualizar() {
+        dia.setCustomValidity('');
         if (dia.value && mes.value && anio.value && hora.value !== '' && min.value !== '') {
             var max = new Date(anio.value, mes.value, 0).getDate();
-            if (+dia.value > max) dia.value = max;
+            if (+dia.value > max) {
+                dia.value = '';
+                valor.value = '';
+                dia.setCustomValidity('Ese día no existe en el mes elegido. Selecciona otro día.');
+                dia.reportValidity();
+                return;
+            }
             valor.value = anio.value + '-' + dos(mes.value) + '-' + dos(dia.value) + 'T' + dos(hora.value) + ':' + dos(min.value);
         } else { valor.value = ''; }
     }

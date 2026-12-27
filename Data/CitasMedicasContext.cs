@@ -37,7 +37,10 @@ public partial class CitasMedicasContext : DbContext
         {
             entity.HasKey(e => e.CitaId).HasName("PK__Citas__F0E2D9D2D4879E3B");
 
-            entity.HasIndex(e => new { e.MedicoId, e.FechaHora }, "UX_Citas_Medico_FechaHora").IsUnique();
+            entity.HasIndex(e => new { e.MedicoId, e.FechaHora }, "UX_Citas_Medico_FechaHora")
+                .IsUnique().HasFilter("[Estado] <> N'Cancelada'");
+
+            entity.Property(e => e.Version).IsRowVersion();
 
             entity.Property(e => e.DuracionMin).HasDefaultValue(30);
             entity.Property(e => e.Estado)

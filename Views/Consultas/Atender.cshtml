@@ -14,6 +14,7 @@
 <form asp-action="Atender" method="post">
     <div asp-validation-summary="All" class="text-danger"></div>
     <input type="hidden" asp-for="CitaId" />
+    <input type="hidden" asp-for="Version" />
 
     <div class="mb-3">
         <label asp-for="Diagnostico" class="form-label">Diagnóstico</label>
@@ -42,8 +43,8 @@
                         }
                     </select>
                 </td>
-                <td><input class="form-control" data-campo="Dosis" name="Recetas[@i].Dosis" value="@r.Dosis" placeholder="Ej: 500 mg" /></td>
-                <td><input class="form-control" data-campo="Frecuencia" name="Recetas[@i].Frecuencia" value="@r.Frecuencia" placeholder="Ej: cada 8 horas" /></td>
+                <td><input class="form-control" maxlength="60" data-campo="Dosis" name="Recetas[@i].Dosis" value="@r.Dosis" placeholder="Ej: 500 mg" /></td>
+                <td><input class="form-control" maxlength="60" data-campo="Frecuencia" name="Recetas[@i].Frecuencia" value="@r.Frecuencia" placeholder="Ej: cada 8 horas" /></td>
                 <td><input type="number" min="1" class="form-control" data-campo="DuracionDias" name="Recetas[@i].DuracionDias" value="@r.DuracionDias" /></td>
                 <td><button type="button" class="btn btn-sm btn-outline-danger btnQuitar">Quitar</button></td>
             </tr>
@@ -67,8 +68,8 @@
                 }
             </select>
         </td>
-        <td><input class="form-control" data-campo="Dosis" placeholder="Ej: 500 mg" /></td>
-        <td><input class="form-control" data-campo="Frecuencia" placeholder="Ej: cada 8 horas" /></td>
+        <td><input class="form-control" maxlength="60" data-campo="Dosis" placeholder="Ej: 500 mg" /></td>
+        <td><input class="form-control" maxlength="60" data-campo="Frecuencia" placeholder="Ej: cada 8 horas" /></td>
         <td><input type="number" min="1" class="form-control" data-campo="DuracionDias" /></td>
         <td><button type="button" class="btn btn-sm btn-outline-danger btnQuitar">Quitar</button></td>
     </tr>

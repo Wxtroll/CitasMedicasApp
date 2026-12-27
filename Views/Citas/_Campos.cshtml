@@ -1,4 +1,4 @@
-@model CitasMedicasApp.Models.Cita
+@model CitasMedicasApp.Models.CitaForm
 <div class="mb-3">
     <label asp-for="PacienteId" class="form-label">Paciente</label>
     <select asp-for="PacienteId" class="form-select" asp-items="(SelectList)ViewBag.Pacientes"><option value="">Seleccione...</option></select>
@@ -23,13 +23,6 @@
     <label asp-for="DuracionMin" class="form-label">Duración (minutos)</label>
     <input asp-for="DuracionMin" class="form-control" type="number" min="5" step="5" />
     <span asp-validation-for="DuracionMin" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Estado" class="form-label"></label>
-    <select asp-for="Estado" class="form-select">
-        <option>Programada</option><option>Atendida</option><option>Cancelada</option>
-    </select>
-    <span asp-validation-for="Estado" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Motivo" class="form-label"></label>

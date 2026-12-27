@@ -47,13 +47,13 @@ namespace CitasMedicasApp.Controllers
             if (existente != null)
                 return RedirectToAction(nameof(Details), new { id = existente.ConsultaId });
 
-            if (cita.Estado == "Cancelada")
+            if (cita.Estado != "Programada")
             {
-                TempData["Error"] = "No se puede atender una cita cancelada.";
+                TempData["Error"] = "Solo se pueden atender citas programadas.";
                 return RedirectToAction("Index", "Citas");
             }
 
-            var vm = new AtenderViewModel { CitaId = cita.CitaId };
+            var vm = new AtenderViewModel { CitaId = cita.CitaId, Version = cita.Version };
             LlenarDatosCita(vm, cita);
             CargarMedicamentos();
             return View(vm);
@@ -66,25 +66,18 @@ namespace CitasMedicasApp.Controllers
             var cita = await _context.Citas.Include(c => c.Paciente).Include(c => c.Medico)
                 .FirstOrDefaultAsync(c => c.CitaId == vm.CitaId);
             if (cita == null) return NotFound();
+            if (!cita.MismaVersion(vm.Version) || cita.Estado != "Programada"
+                || await _context.Consultas.AnyAsync(c => c.CitaId == vm.CitaId))
+                return CitaModificada();
+
             LlenarDatosCita(vm, cita);
-
-            if (cita.Estado == "Cancelada")
-                ModelState.AddModelError("", "No se puede atender una cita cancelada.");
-            if (await _context.Consultas.AnyAsync(c => c.CitaId == vm.CitaId))
-                ModelState.AddModelError("", "Esta cita ya fue atendida.");
-
-            var recetas = vm.Recetas.Where(r => r.MedicamentoId != null).ToList();
-            foreach (var r in recetas)
+            var recetas = vm.Recetas.Where(r => !r.Vacia).ToList();
+            if (ModelState.IsValid && recetas.Count > 0)
             {
-                if (string.IsNullOrWhiteSpace(r.Dosis) || string.IsNullOrWhiteSpace(r.Frecuencia)
-                    || r.DuracionDias is null or <= 0)
-                {
-                    ModelState.AddModelError("", "Cada medicamento necesita dosis, frecuencia y duración en días.");
-                    break;
-                }
+                var ids = recetas.Select(r => r.MedicamentoId!.Value).ToArray();
+                if (await _context.Medicamentos.CountAsync(m => ids.Contains(m.MedicamentoId)) != ids.Length)
+                    ModelState.AddModelError("", "Hay un medicamento que ya no está disponible. Revisa la receta.");
             }
-            if (recetas.GroupBy(r => r.MedicamentoId).Any(g => g.Count() > 1))
-                ModelState.AddModelError("", "No repitas el mismo medicamento en la receta.");
 
             if (!ModelState.IsValid)
             {
@@ -121,13 +114,23 @@ namespace CitasMedicasApp.Controllers
                 await tx.CommitAsync();
                 return RedirectToAction(nameof(Details), new { id = consulta.ConsultaId });
             }
-            catch
+            catch (DbUpdateException ex)
             {
                 await tx.RollbackAsync();
-                ModelState.AddModelError("", "No se pudo guardar la consulta. Intenta de nuevo.");
+                if (ex is DbUpdateConcurrencyException ||
+                    ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 50001 })
+                    return CitaModificada();
+
+                ModelState.AddModelError("", "No se guardó la consulta. Revisa los medicamentos e intenta de nuevo.");
                 CargarMedicamentos();
                 return View(vm);
             }
+        }
+
+        private IActionResult CitaModificada()
+        {
+            TempData["Error"] = Agenda.Cambio;
+            return RedirectToAction("Index", "Citas");
         }
 
         private static void LlenarDatosCita(AtenderViewModel vm, Cita cita)

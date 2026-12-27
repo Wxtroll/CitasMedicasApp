@@ -54,6 +54,9 @@
     </dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.CitaId">Editar</a> |
+    @if (Model.Estado == "Programada" && Model.Consulta == null)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.CitaId">Editar</a>
+    }
     <a asp-action="Index">Volver a la lista</a>
 </div>

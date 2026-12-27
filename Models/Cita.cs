@@ -7,6 +7,8 @@ public partial class Cita
 {
     public int CitaId { get; set; }
 
+    public byte[] Version { get; set; } = [];
+
     public int PacienteId { get; set; }
 
     public int MedicoId { get; set; }

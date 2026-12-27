@@ -42,3 +42,16 @@ body {
 td .btn + .btn {
   margin-left: 0.25rem;
 }
+
+/* Mantiene el desplazamiento horizontal dentro de la tabla en pantallas pequeñas. */
+@media (max-width: 1199.98px) {
+  main table.table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  #tablaRecetas input, #tablaRecetas select {
+    min-width: 8rem;
+  }
+}
