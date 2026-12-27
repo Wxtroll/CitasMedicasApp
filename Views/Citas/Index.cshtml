@@ -2,9 +2,8 @@
 @{ ViewData["Title"] = "Citas"; }
 <h1>Citas</h1>
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<p><a asp-action="Create">Nueva cita</a></p>
-<table class="table">
+<p><a asp-action="Create" class="btn btn-primary">Nueva cita</a></p>
+<table class="table table-striped table-hover align-middle">
     <thead>
         <tr><th>Paciente</th><th>Médico</th><th>Consultorio</th><th>Fecha y hora</th><th>Duración (min)</th><th>Estado</th><th>Motivo</th><th></th></tr>
     </thead>
@@ -17,14 +16,13 @@
             <td>@item.Consultorio.Numero</td>
             <td>@item.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
             <td>@item.DuracionMin</td>
-            <td>@item.Estado</td>
+            <td><span class="badge @(item.Estado switch { "Programada" => "text-bg-primary", "Atendida" => "text-bg-success", _ => "text-bg-secondary" })">@item.Estado</span></td>
             <td>@item.Motivo</td>
             <td>
-                @if (item.Estado == "Programada") { <a asp-controller="Consultas" asp-action="Atender" asp-route-citaId="@item.CitaId">Atender</a> <text>|</text> }
-                @if (item.Estado == "Programada") { <a asp-controller="Consultas" asp-action="Atender" asp-route-citaId="@item.CitaId">Atender</a> <text>|</text> }
-                <a asp-action="Edit" asp-route-id="@item.CitaId">Editar</a> |
-                <a asp-action="Details" asp-route-id="@item.CitaId">Detalles</a> |
-                <a asp-action="Delete" asp-route-id="@item.CitaId">Eliminar</a>
+                @if (item.Estado == "Programada") { <a asp-controller="Consultas" asp-action="Atender" asp-route-citaId="@item.CitaId" class="btn btn-sm btn-success">Atender</a> }
+                <a asp-action="Edit" asp-route-id="@item.CitaId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Details" asp-route-id="@item.CitaId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                <a asp-action="Delete" asp-route-id="@item.CitaId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
     }

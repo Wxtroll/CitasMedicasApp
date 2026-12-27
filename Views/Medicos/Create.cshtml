@@ -1,19 +1,18 @@
 @model CitasMedicasApp.Models.Medico
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Nuevo médico";
 }
 
-<h1>Create</h1>
+<h1>Nuevo médico</h1>
 
-<h4>Medico</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="All" class="text-danger"></div>
             <div class="form-group">
-                <label asp-for="EspecialidadId" class="control-label"></label>
+                <label asp-for="EspecialidadId" class="control-label">Especialidad</label>
                 <select asp-for="EspecialidadId" class ="form-control" asp-items="ViewBag.EspecialidadId"></select>
             </div>
             <div class="form-group">
@@ -27,12 +26,12 @@
                 <span asp-validation-for="Apellidos" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="NumeroJvpm" class="control-label"></label>
+                <label asp-for="NumeroJvpm" class="control-label">N.º JVPM</label>
                 <input asp-for="NumeroJvpm" class="form-control" />
                 <span asp-validation-for="NumeroJvpm" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Telefono" class="control-label"></label>
+                <label asp-for="Telefono" class="control-label">Teléfono</label>
                 <input asp-for="Telefono" class="form-control" />
                 <span asp-validation-for="Telefono" class="text-danger"></span>
             </div>
@@ -42,14 +41,14 @@
                 <span asp-validation-for="Correo" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <input type="submit" value="Guardar" class="btn btn-primary" />
             </div>
         </form>
     </div>
 </div>
 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index">Volver a la lista</a>
 </div>
 
 @section Scripts {

@@ -1,22 +1,22 @@
 @model IEnumerable<CitasMedicasApp.Models.Medicamento>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Medicamentos";
 }
 
-<h1>Index</h1>
+<h1>Medicamentos</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Agregar</a>
 </p>
-<table class="table">
+<table class="table table-striped table-hover align-middle">
     <thead>
         <tr>
             <th>
                 @Html.DisplayNameFor(model => model.Nombre)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Presentacion)
+                Presentación
             </th>
             <th></th>
         </tr>
@@ -31,9 +31,9 @@
                 @Html.DisplayFor(modelItem => item.Presentacion)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.MedicamentoId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MedicamentoId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MedicamentoId">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Details" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-secondary">Ver</a>
+                <a asp-action="Delete" asp-route-id="@item.MedicamentoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
 }
