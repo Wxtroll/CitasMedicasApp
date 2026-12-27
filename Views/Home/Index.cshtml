@@ -1,8 +1,46 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="py-4 mb-4 border-bottom">
+    <h1 class="display-5">Citas Médicas</h1>
+    <p class="lead text-muted mb-0">
+        Agenda citas, registra consultas con su receta y revisa reportes de la clínica.
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Citas</h2>
+                <p class="card-text">Agenda y edita citas. La app impide darle a un médico dos citas a la misma hora.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a class="btn btn-primary" asp-controller="Citas" asp-action="Index">Ver citas</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Consultas</h2>
+                <p class="card-text">Atiende una cita registrando el diagnóstico y la receta en una sola transacción.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a class="btn btn-primary" asp-controller="Consultas" asp-action="Index">Ver consultas</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Reportes</h2>
+                <p class="card-text">Citas por especialidad, medicamentos más recetados e historial de cada paciente.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a class="btn btn-primary" asp-controller="Reportes" asp-action="Index">Ver reportes</a>
+            </div>
+        </div>
+    </div>
 </div>
