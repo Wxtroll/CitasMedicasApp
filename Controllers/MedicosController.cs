@@ -48,7 +48,7 @@ namespace CitasMedicasApp.Controllers
         // GET: Medicos/Create
         public IActionResult Create()
         {
-            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "EspecialidadId");
+            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre");
             return View();
         }
 
@@ -66,7 +66,7 @@ namespace CitasMedicasApp.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "EspecialidadId", medico.EspecialidadId);
+            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre", medico.EspecialidadId);
             return View(medico);
         }
 
@@ -83,7 +83,7 @@ namespace CitasMedicasApp.Controllers
             {
                 return NotFound();
             }
-            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "EspecialidadId", medico.EspecialidadId);
+            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre", medico.EspecialidadId);
             return View(medico);
         }
 
@@ -120,7 +120,7 @@ namespace CitasMedicasApp.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "EspecialidadId", medico.EspecialidadId);
+            ViewData["EspecialidadId"] = new SelectList(_context.Especialidades, "EspecialidadId", "Nombre", medico.EspecialidadId);
             return View(medico);
         }
 
